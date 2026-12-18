@@ -1,0 +1,14 @@
+# Vector F1 - P1 orchestration layer
+# Pinned to the versions this implementation was built and tested against.
+langgraph==1.3.4
+pydantic==2.13.5
+PyYAML==6.0.3
+pytest==9.1.1
+
+# --- Added later by P2 (document extraction). Kept commented so the P1
+# --- foundation installs and tests without PDF/tabular dependencies.
+# pypdf==5.1.0
+# pdfplumber==0.11.4
+# pandas==2.2.3
+# --- Added later by P6 (demo UI)
+# streamlit==1.40.0

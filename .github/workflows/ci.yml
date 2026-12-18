@@ -1,0 +1,48 @@
+name: Vector F1 CI
+
+# OWNER: P1.
+# Every pull request from P2-P6 must be green before merge.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests on Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      # NOTE: for a production repository, pin these to a commit SHA rather
+      # than a tag. Tags are used here so the capstone repo stays readable.
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run the test suite
+        run: pytest -v
+
+      - name: Verify the StateGraph diagram is not stale
+        run: python scripts/export_diagram.py --check
+
+      - name: Smoke-run every synthetic scenario
+        run: python scripts/run_demo.py --quiet

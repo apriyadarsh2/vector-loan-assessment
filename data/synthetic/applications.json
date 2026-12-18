@@ -1,0 +1,202 @@
+{
+  "_disclaimer": "SYNTHETIC DATA ONLY. Every applicant, document, financial figure and credit profile in this file is invented for testing. No real person, bank, lender or credit bureau is represented. Monetary values are JSON strings so they parse into decimal.Decimal without binary float rounding.",
+  "_owner": "P1 created this set so the graph could be tested before P2-P6 delivered. P2 and P3 add further applicants; P4 adds further credit profiles. Do not delete the seven scenarios below - the routing tests depend on them.",
+  "_currency": "INR",
+  "scenarios": [
+    {
+      "key": "low_risk",
+      "description": "Complete application, comfortable affordability, clean credit file. Expected route: AUTO_RECOMMENDATION.",
+      "expected_band": "LOW",
+      "expected_route": "AUTO_RECOMMENDATION",
+      "failure_injection": [],
+      "applicant": {
+        "applicant_id": "APP001",
+        "full_name": "Synthetic Applicant 001",
+        "declared_monthly_income": "85000",
+        "existing_monthly_debt": "8000",
+        "requested_amount": "500000",
+        "tenure_months": 36,
+        "employment_type": "salaried",
+        "credit_profile": {
+          "late_payments_12m": 0,
+          "defaults_total": 0,
+          "utilisation_pct": "20",
+          "enquiries_6m": 1,
+          "oldest_account_months": 60
+        }
+      },
+      "documents": [
+        {"doc_id": "DOC001-ID", "doc_type": "identity_proof", "present": true, "pages": 1},
+        {"doc_id": "DOC001-INC", "doc_type": "income_proof", "present": true, "pages": 3},
+        {"doc_id": "DOC001-BANK", "doc_type": "bank_statement", "present": true, "pages": 6}
+      ]
+    },
+    {
+      "key": "medium_risk",
+      "description": "Complete application, affordability is marginal and the credit file shows minor adverse signals. Expected route: ADDITIONAL_CHECKS.",
+      "expected_band": "MEDIUM",
+      "expected_route": "ADDITIONAL_CHECKS",
+      "failure_injection": [],
+      "applicant": {
+        "applicant_id": "APP002",
+        "full_name": "Synthetic Applicant 002",
+        "declared_monthly_income": "70000",
+        "existing_monthly_debt": "10000",
+        "requested_amount": "600000",
+        "tenure_months": 48,
+        "employment_type": "salaried",
+        "credit_profile": {
+          "late_payments_12m": 1,
+          "defaults_total": 0,
+          "utilisation_pct": "45",
+          "enquiries_6m": 2,
+          "oldest_account_months": 30
+        }
+      },
+      "documents": [
+        {"doc_id": "DOC002-ID", "doc_type": "identity_proof", "present": true, "pages": 1},
+        {"doc_id": "DOC002-INC", "doc_type": "income_proof", "present": true, "pages": 2},
+        {"doc_id": "DOC002-BANK", "doc_type": "bank_statement", "present": true, "pages": 6}
+      ]
+    },
+    {
+      "key": "high_risk",
+      "description": "Complete application, obligations exceed income and the credit file shows a default. Expected route: HUMAN_REVIEW.",
+      "expected_band": "HIGH",
+      "expected_route": "HUMAN_REVIEW",
+      "failure_injection": [],
+      "applicant": {
+        "applicant_id": "APP003",
+        "full_name": "Synthetic Applicant 003",
+        "declared_monthly_income": "40000",
+        "existing_monthly_debt": "18000",
+        "requested_amount": "800000",
+        "tenure_months": 36,
+        "employment_type": "self_employed",
+        "credit_profile": {
+          "late_payments_12m": 4,
+          "defaults_total": 1,
+          "utilisation_pct": "85",
+          "enquiries_6m": 5,
+          "oldest_account_months": 8
+        }
+      },
+      "documents": [
+        {"doc_id": "DOC003-ID", "doc_type": "identity_proof", "present": true, "pages": 1},
+        {"doc_id": "DOC003-INC", "doc_type": "income_proof", "present": true, "pages": 2},
+        {"doc_id": "DOC003-BANK", "doc_type": "bank_statement", "present": true, "pages": 4}
+      ]
+    },
+    {
+      "key": "missing_document",
+      "description": "Mandatory bank statement is absent, so intake fails and financial analysis must never run. Expected route: REQUEST_DOCUMENTS.",
+      "expected_band": null,
+      "expected_route": "REQUEST_DOCUMENTS",
+      "failure_injection": [],
+      "applicant": {
+        "applicant_id": "APP004",
+        "full_name": "Synthetic Applicant 004",
+        "declared_monthly_income": "60000",
+        "existing_monthly_debt": "5000",
+        "requested_amount": "300000",
+        "tenure_months": 24,
+        "employment_type": "salaried",
+        "credit_profile": {
+          "late_payments_12m": 0,
+          "defaults_total": 0,
+          "utilisation_pct": "15",
+          "enquiries_6m": 0,
+          "oldest_account_months": 48
+        }
+      },
+      "documents": [
+        {"doc_id": "DOC004-ID", "doc_type": "identity_proof", "present": true, "pages": 1},
+        {"doc_id": "DOC004-INC", "doc_type": "income_proof", "present": true, "pages": 2}
+      ]
+    },
+    {
+      "key": "affordability_branch_failure",
+      "description": "Otherwise low-risk application where the affordability branch fails. One failed branch must never be auto-recommended. Expected route: HUMAN_REVIEW.",
+      "expected_band": "INCOMPLETE",
+      "expected_route": "HUMAN_REVIEW",
+      "failure_injection": ["affordability_analysis"],
+      "applicant": {
+        "applicant_id": "APP005",
+        "full_name": "Synthetic Applicant 005",
+        "declared_monthly_income": "90000",
+        "existing_monthly_debt": "6000",
+        "requested_amount": "400000",
+        "tenure_months": 36,
+        "employment_type": "salaried",
+        "credit_profile": {
+          "late_payments_12m": 0,
+          "defaults_total": 0,
+          "utilisation_pct": "18",
+          "enquiries_6m": 0,
+          "oldest_account_months": 72
+        }
+      },
+      "documents": [
+        {"doc_id": "DOC005-ID", "doc_type": "identity_proof", "present": true, "pages": 1},
+        {"doc_id": "DOC005-INC", "doc_type": "income_proof", "present": true, "pages": 3},
+        {"doc_id": "DOC005-BANK", "doc_type": "bank_statement", "present": true, "pages": 6}
+      ]
+    },
+    {
+      "key": "credit_branch_failure",
+      "description": "Otherwise low-risk application where the credit-history branch times out. Expected route: HUMAN_REVIEW.",
+      "expected_band": "INCOMPLETE",
+      "expected_route": "HUMAN_REVIEW",
+      "failure_injection": ["credit_history_analysis:timeout"],
+      "applicant": {
+        "applicant_id": "APP006",
+        "full_name": "Synthetic Applicant 006",
+        "declared_monthly_income": "95000",
+        "existing_monthly_debt": "7000",
+        "requested_amount": "450000",
+        "tenure_months": 36,
+        "employment_type": "salaried",
+        "credit_profile": {
+          "late_payments_12m": 0,
+          "defaults_total": 0,
+          "utilisation_pct": "22",
+          "enquiries_6m": 1,
+          "oldest_account_months": 55
+        }
+      },
+      "documents": [
+        {"doc_id": "DOC006-ID", "doc_type": "identity_proof", "present": true, "pages": 1},
+        {"doc_id": "DOC006-INC", "doc_type": "income_proof", "present": true, "pages": 3},
+        {"doc_id": "DOC006-BANK", "doc_type": "bank_statement", "present": true, "pages": 6}
+      ]
+    },
+    {
+      "key": "low_extraction_confidence",
+      "description": "All mandatory documents are present but the bank statement is a single page, so extraction confidence falls below the assumed minimum. Figures that cannot be trusted must not be scored. Expected route: REQUEST_DOCUMENTS.",
+      "expected_band": "INCOMPLETE",
+      "expected_route": "REQUEST_DOCUMENTS",
+      "failure_injection": [],
+      "applicant": {
+        "applicant_id": "APP007",
+        "full_name": "Synthetic Applicant 007",
+        "declared_monthly_income": "80000",
+        "existing_monthly_debt": "9000",
+        "requested_amount": "500000",
+        "tenure_months": 36,
+        "employment_type": "contract",
+        "credit_profile": {
+          "late_payments_12m": 0,
+          "defaults_total": 0,
+          "utilisation_pct": "25",
+          "enquiries_6m": 1,
+          "oldest_account_months": 40
+        }
+      },
+      "documents": [
+        {"doc_id": "DOC007-ID", "doc_type": "identity_proof", "present": true, "pages": 1},
+        {"doc_id": "DOC007-INC", "doc_type": "income_proof", "present": true, "pages": 2},
+        {"doc_id": "DOC007-BANK", "doc_type": "bank_statement", "present": true, "pages": 1}
+      ]
+    }
+  ]
+}
