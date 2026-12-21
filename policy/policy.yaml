@@ -1,83 +1,42 @@
-# =============================================================================
-# Vector F1 - Policy configuration
-# =============================================================================
-# OWNER: P5 (Risk Scoring and Policy Router).
-#
-# P1 created this file as version 0.1.0 so the graph can compile and run
-# before P5 delivers. P5 REPLACES this file. P5 must keep the key names and
-# the shape identical, or update src/f1/policy.py in the same pull request.
-#
-# >>> EVERY THRESHOLD BELOW IS AN EDUCATIONAL ASSUMPTION. <<<
-# None of these numbers come from a real lender, a regulator, or any
-# published credit policy. They exist so the prototype produces a spread of
-# outcomes across the synthetic fixtures. They must never be presented as
-# bank policy, and the system must never issue a binding approval.
-# =============================================================================
-
-policy_version: "0.1.0-educational"
+policy_version: "0.2.0-educational"
 
 disclaimer: >-
-  Illustrative thresholds for an academic prototype. Not real lending
-  policy. No binding approval or rejection is produced by this system.
+  Illustrative educational policy thresholds for academic prototyping only.
+  Not real bank underwriting policy. Produces no binding approval or rejection.
 
-# --- Risk band boundaries --------------------------------------------------
-# Score is 0-100 where HIGHER means MORE risk.
-# EDUCATIONAL ASSUMPTION.
 risk_bands:
-  low_max: 29        # score 0-29   -> LOW
-  medium_max: 59     # score 30-59  -> MEDIUM
-                     # score 60-100 -> HIGH
+  low_max: 29
+  medium_max: 59
 
-# --- Debt-to-income thresholds ---------------------------------------------
-# Decimal strings, never floats.
-# EDUCATIONAL ASSUMPTION.
 dti:
-  pass_max: "0.35"       # DTI <= 0.35  -> pass
-  marginal_max: "0.45"   # DTI <= 0.45  -> marginal, above -> fail
+  pass_max: "0.35"
+  marginal_max: "0.45"
 
-# --- Extraction confidence -------------------------------------------------
-# Below this, evidence is treated as not reliable enough to score, and the
-# application is routed to REQUEST_DOCUMENTS.
-# EDUCATIONAL ASSUMPTION.
 extraction:
   min_confidence: "0.70"
 
-# --- Credit-history banding ------------------------------------------------
-# Points are 0-100 where HIGHER means BETTER credit behaviour.
-# EDUCATIONAL ASSUMPTION.
 credit:
-  clean_min: 80          # points >= 80 -> clean
-  minor_adverse_min: 60  # points >= 60 -> minor_adverse, below -> adverse
+  clean_min: 80
+  minor_adverse_min: 60
 
-# --- Illustrative nominal interest rate used by the affordability stub -----
-# P3 replaces this with its own product rate card.
-# EDUCATIONAL ASSUMPTION.
 pricing:
   nominal_annual_rate: "0.12"
 
-# --- Risk score composition ------------------------------------------------
-# weights must be interpreted by src/f1/nodes/stubs.py::risk_scorer and later
-# by P5's real scorer. EDUCATIONAL ASSUMPTION.
 scoring:
-  dti_weight: "0.45"            # applied to min(DTI, 1.0) * 100
-  credit_weight: "0.45"         # applied to (100 - credit_points)
+  dti_weight: "0.45"
+  credit_weight: "0.45"
   penalties:
     affordability_fail: 15
     affordability_marginal: 7
     credit_adverse: 15
     credit_minor_adverse: 7
 
-# --- Band -> route mapping -------------------------------------------------
-# Exactly one outcome node per route. EDUCATIONAL ASSUMPTION.
 routes:
   LOW: "AUTO_RECOMMENDATION"
   MEDIUM: "ADDITIONAL_CHECKS"
   HIGH: "HUMAN_REVIEW"
   INCOMPLETE: "REQUEST_DOCUMENTS"
 
-# --- Branch failure handling -----------------------------------------------
-# What the router must do when the evidence is not complete.
-# A failed analysis is NEVER auto-recommended. EDUCATIONAL ASSUMPTION.
 branch_failure:
   on_single_branch_failure: "HUMAN_REVIEW"
   on_both_branches_failed: "REQUEST_DOCUMENTS"

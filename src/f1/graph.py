@@ -70,6 +70,7 @@ from langgraph.graph.state import CompiledStateGraph
 
 from f1.logging_config import configure_logging
 from f1.nodes.merge_evidence import merge_evidence
+from f1.nodes import risk
 from f1.nodes.stubs import (
     additional_checks,
     affordability_analysis,
@@ -107,8 +108,8 @@ DEFAULT_NODES: dict[str, NodeFn] = {
     "affordability_analysis": affordability_analysis,  # P3
     "credit_history_analysis": credit_history_analysis,  # P4
     "merge_evidence": merge_evidence,                # P1 - not replaced
-    "risk_scorer": risk_scorer,                      # P5
-    "risk_router": risk_router,                      # P5
+    "risk_scorer": risk.risk_scorer,                 # P5
+    "risk_router": risk.risk_router,                 # P5
     "auto_recommendation": auto_recommendation,      # P6
     "additional_checks": additional_checks,          # P6
     "human_review": human_review,                    # P6
