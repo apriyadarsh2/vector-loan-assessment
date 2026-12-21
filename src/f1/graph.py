@@ -69,19 +69,18 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
 from f1.logging_config import configure_logging
+from f1.nodes import extraction, intake
 from f1.nodes.merge_evidence import merge_evidence
 from f1.nodes.stubs import (
     additional_checks,
     affordability_analysis,
     auto_recommendation,
     credit_history_analysis,
-    extract_documents,
     human_review,
     package_output,
     request_documents,
     risk_router,
     risk_scorer,
-    validate_intake,
 )
 from f1.policy import load_policy
 from f1.state import Applicant, DocumentRef, LoanState, initial_state
@@ -102,8 +101,8 @@ NodeFn = Callable[[LoanState], dict[str, Any]]
 # ---------------------------------------------------------------------------
 
 DEFAULT_NODES: dict[str, NodeFn] = {
-    "validate_intake": validate_intake,              # P2
-    "extract_documents": extract_documents,          # P2
+    "validate_intake": intake.validate_intake,       # P2
+    "extract_documents": extraction.extract_documents,  # P2
     "affordability_analysis": affordability_analysis,  # P3
     "credit_history_analysis": credit_history_analysis,  # P4
     "merge_evidence": merge_evidence,                # P1 - not replaced
