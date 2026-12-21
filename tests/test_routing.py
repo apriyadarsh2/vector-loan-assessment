@@ -15,6 +15,8 @@ import pytest
 from f1.graph import OUTCOME_NODES, ROUTE_TO_NODE, run_application
 from f1.nodes.stubs import ROUTER_PRECEDENCE, risk_router, risk_scorer
 from f1.state import EvidenceSummary
+from f1.nodes.risk import ROUTER_PRECEDENCE, risk_router, risk_scorer
+
 
 from conftest import advance, affordability, credit, make_applicant, make_documents, state_for
 
@@ -263,3 +265,29 @@ def test_every_outcome_is_explainable(runs, key):
     assert package.required_actions, f"{key} produced no required actions"
     assert package.policy_version
     assert package.disclaimer
+
+
+# ---------------------------------------------------------------------------
+# P5 Policy Version & Band Boundary Tests
+# ---------------------------------------------------------------------------
+
+def test_p5_policy_version_recorded(runs):
+    assert runs["low_risk"]["policy_version"] == "0.2.0-educational"
+
+
+@pytest.mark.parametrize("dti,points,aff_status,cred_status,expected_score,expected_band", [
+    (Decimal("0.32"), 85, "pass", "clean", 21, "LOW"),
+    (Decimal("0.35"), 70, "pass", "minor_adverse", 36, "MEDIUM"),
+    (Decimal("0.46"), 55, "fail", "adverse", 71, "HIGH"),
+])
+def test_scorer_band_boundaries(dti, points, aff_status, cred_status, expected_score, expected_band):
+    state = state_for(
+        evidence_summary=EvidenceSummary(analysis_complete=True),
+        income_confidence=Decimal("0.9500"),
+        affordability=affordability(status=aff_status, dti_ratio=dti),
+        credit_history=credit(status=cred_status, credit_points=points),
+    )
+    out = risk_scorer(state)
+    assert out["risk_score"] == expected_score
+    assert out["risk_band"] == expected_band
+
