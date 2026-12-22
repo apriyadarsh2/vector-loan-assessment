@@ -244,6 +244,12 @@ class RecommendationPackage(_Base):
 
     ``final_approval`` is hard-wired to False. This prototype never issues a
     binding lending decision.
+
+    The last three fields (``assumptions``, ``evidence``, ``trace``) complete
+    the package schema P6 is responsible for (route, decision_reasons,
+    evidence_summary, assumptions, policy_version, node_trace, disclaimer).
+    They are additive and defaulted, so every existing construction of this
+    model stays valid. See ``docs/decisions.md`` ADR-013.
     """
 
     application_id: str
@@ -261,6 +267,13 @@ class RecommendationPackage(_Base):
         "Educational prototype output. Not a lending decision and not "
         "derived from real applicant, bank or credit bureau data."
     )
+    #: Each illustrative threshold that shaped this decision, as plain text.
+    assumptions: tuple[str, ...] = ()
+    #: Projection of the merged ``evidence_summary`` (Decimals already strings).
+    #: ``None`` when no analysis ran (for example an invalid-intake run).
+    evidence: Optional[dict[str, Any]] = None
+    #: The ordered node names that executed, lifted from ``node_trace``.
+    trace: tuple[str, ...] = ()
 
 
 # ---------------------------------------------------------------------------

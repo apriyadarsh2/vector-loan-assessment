@@ -110,6 +110,22 @@ python scripts/run_demo.py --json
 python scripts/export_diagram.py
 ```
 
+### Interactive demo (P6)
+
+```bash
+# Browser UI: pick a synthetic applicant, see the route, reasons and node trace
+streamlit run app/streamlit_demo.py
+
+# CLI fallback — the three scripted demo cases, end to end, no browser
+python scripts/scripted_demo.py
+
+# One case in full, or every scenario
+python scripts/scripted_demo.py --scenario high_risk
+python scripts/scripted_demo.py --all
+```
+
+The three scripted cases are **low risk → automated recommendation**, **incomplete with a failed branch → request documents**, and **high risk → human review**. Every decision shown is traceable to the node trace.
+
 Sample output:
 
 ```
@@ -160,8 +176,8 @@ print(final["recommendation_package"].model_dump_json(indent=2))
 ## Testing
 
 ```bash
-pytest -v                                  # 143 tests
-pytest tests/test_routing.py -v            # one file
+pytest -v                                  # 191 tests
+pytest tests/test_outcomes.py -v           # one file
 python scripts/export_diagram.py --check   # fail if the diagram is stale
 ```
 
@@ -170,6 +186,7 @@ python scripts/export_diagram.py --check   # fail if the diagram is stale
 | `tests/test_graph.py` | compilation, topology, reachability, parallel execution, fan-in exactly once, trace completeness, state ownership, determinism, `Decimal` handling, logging privacy |
 | `tests/test_merge.py` | all seven merge cases, downgrade-never-upgrade, no invented values |
 | `tests/test_routing.py` | all four routes, precedence order, every failure mode, routing determinism, explainability |
+| `tests/test_outcomes.py` | the four outcome nodes, packaging guarantees, five failure-path scenarios, no binding language, the demo core |
 
 Everything runs offline. CI runs the suite on Python 3.11 and 3.12 on every push and pull request.
 
@@ -197,21 +214,30 @@ vector-loan-assessment/
 │   ├── policy.py                 # policy.yaml loader, Decimal-safe                 [P1]
 │   ├── fixtures.py               # synthetic scenario loader                        [P1]
 │   ├── logging_config.py         # structured logging, no applicant financials      [P1]
+│   ├── demo.py                   # demo core — shared by the UI and the CLI        [P6]
 │   └── nodes/
 │       ├── _common.py            # audit() and failure-injection helpers            [P1]
 │       ├── merge_evidence.py     # fan-in node — NOT replaced at integration        [P1]
-│       └── stubs.py              # temporary P2–P6 implementations
+│       ├── outcomes.py           # four outcome nodes + package_output              [P6]
+│       └── stubs.py              # temporary P2–P5 implementations
+├── app/
+│   └── streamlit_demo.py         # browser demo UI                                  [P6]
 ├── policy/policy.yaml            # thresholds — all educational assumptions         [P5]
-├── data/synthetic/               # synthetic applications
+├── data/synthetic/
+│   ├── applications.json         # analytical scenarios                             [P1]
+│   └── p6_failure_cases.json     # P6 failure-path and incomplete applicants        [P6]
 ├── notebooks/
 │   └── vector_f1_colab.ipynb     # Colab runner
-├── tests/                        # 143 tests
+├── tests/                        # 191 tests
 ├── scripts/
 │   ├── run_demo.py
+│   ├── scripted_demo.py          # P6 scripted demo / CLI fallback                  [P6]
 │   └── export_diagram.py
 ├── docs/
 │   ├── deliverable_A.md          # workflow pattern selection
 │   ├── deliverable_F.md          # StateGraph architecture
+│   ├── deliverable_G.md          # failure and exception paths                      [P6]
+│   ├── deliverable_H.md          # why single-pattern designs are weaker            [P6]
 │   ├── integration_guide.md      # ← P2–P6 start here
 │   ├── decisions.md              # architecture decision record
 │   └── stategraph.md             # generated diagram
@@ -229,7 +255,7 @@ vector-loan-assessment/
 | **P3** | Affordability analysis | `affordability_analysis` | stub |
 | **P4** | Credit-history analysis | `credit_history_analysis` | stub |
 | **P5** | Risk scoring and policy router | `risk_scorer`, `risk_router`, `policy.yaml` | stub |
-| **P6** | Outcome nodes, packaging, demo | four outcome nodes, `package_output` | stub |
+| **P6** | Outcome nodes, packaging, demo | four outcome nodes, `package_output`, demo | **complete** |
 
 ---
 
@@ -284,6 +310,8 @@ These are deliberate boundaries of an educational prototype, not defects.
 |---|---|
 | [`docs/deliverable_A.md`](docs/deliverable_A.md) | Workflow pattern selection and why single-pattern alternatives are weaker |
 | [`docs/deliverable_F.md`](docs/deliverable_F.md) | StateGraph, node responsibilities, state schema, edges, exception handling, example traces |
+| [`docs/deliverable_G.md`](docs/deliverable_G.md) | Failure and exception paths — the full failure catalogue and the terminal guarantees |
+| [`docs/deliverable_H.md`](docs/deliverable_H.md) | Why sequential-only, parallel-only and router-only designs are weaker for F1 |
 | [`docs/integration_guide.md`](docs/integration_guide.md) | The contract for P2–P6, per-person starting points, integration order |
 | [`docs/decisions.md`](docs/decisions.md) | Architecture decision record |
 | [`docs/stategraph.md`](docs/stategraph.md) | Generated Mermaid diagram |
