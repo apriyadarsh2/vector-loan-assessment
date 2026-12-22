@@ -1,0 +1,145 @@
+{
+  "_disclaimer": "SYNTHETIC DATA ONLY. Every applicant, document, financial figure and credit profile in this file is invented for testing. No real person, bank, lender or credit bureau is represented. Monetary values are JSON strings so they parse into decimal.Decimal without binary float rounding.",
+  "_owner": "P6 (Outcomes, Packaging and Demo). These are P6's five synthetic test applicants: failure-path and incomplete cases. Each is labelled with the route it must reach BEFORE any threshold tuning, so a label can never be tuned to match an answer. The analytical fixtures live in applications.json (owned by P1 and the branch owners); this file is loaded separately and does not alter that set.",
+  "_currency": "INR",
+  "scenarios": [
+    {
+      "key": "incomplete_missing_income",
+      "description": "Mandatory declared income is absent, so intake fails and the system must never substitute zero or run financial analysis. Expected route: REQUEST_DOCUMENTS.",
+      "expected_band": null,
+      "expected_route": "REQUEST_DOCUMENTS",
+      "failure_injection": [],
+      "applicant": {
+        "applicant_id": "APP601",
+        "full_name": "Synthetic Applicant 601",
+        "declared_monthly_income": null,
+        "existing_monthly_debt": "7000",
+        "requested_amount": "350000",
+        "tenure_months": 36,
+        "employment_type": "salaried",
+        "credit_profile": {
+          "late_payments_12m": 0,
+          "defaults_total": 0,
+          "utilisation_pct": "20",
+          "enquiries_6m": 1,
+          "oldest_account_months": 48
+        }
+      },
+      "documents": [
+        {"doc_id": "DOC601-ID", "doc_type": "identity_proof", "present": true, "pages": 1},
+        {"doc_id": "DOC601-INC", "doc_type": "income_proof", "present": true, "pages": 3},
+        {"doc_id": "DOC601-BANK", "doc_type": "bank_statement", "present": true, "pages": 6}
+      ]
+    },
+    {
+      "key": "incomplete_missing_documents",
+      "description": "Only an identity document is supplied; both the income proof and the bank statement are missing, so intake fails. Expected route: REQUEST_DOCUMENTS.",
+      "expected_band": null,
+      "expected_route": "REQUEST_DOCUMENTS",
+      "failure_injection": [],
+      "applicant": {
+        "applicant_id": "APP602",
+        "full_name": "Synthetic Applicant 602",
+        "declared_monthly_income": "65000",
+        "existing_monthly_debt": "6000",
+        "requested_amount": "300000",
+        "tenure_months": 24,
+        "employment_type": "salaried",
+        "credit_profile": {
+          "late_payments_12m": 0,
+          "defaults_total": 0,
+          "utilisation_pct": "18",
+          "enquiries_6m": 0,
+          "oldest_account_months": 50
+        }
+      },
+      "documents": [
+        {"doc_id": "DOC602-ID", "doc_type": "identity_proof", "present": true, "pages": 1}
+      ]
+    },
+    {
+      "key": "both_branches_unavailable",
+      "description": "A complete, otherwise low-risk application where BOTH analysis branches fail - affordability errors and credit history times out. Neither branch produced usable evidence, so nothing can be scored. Expected route: REQUEST_DOCUMENTS.",
+      "expected_band": "INCOMPLETE",
+      "expected_route": "REQUEST_DOCUMENTS",
+      "failure_injection": ["affordability_analysis", "credit_history_analysis:timeout"],
+      "applicant": {
+        "applicant_id": "APP603",
+        "full_name": "Synthetic Applicant 603",
+        "declared_monthly_income": "88000",
+        "existing_monthly_debt": "7000",
+        "requested_amount": "420000",
+        "tenure_months": 36,
+        "employment_type": "salaried",
+        "credit_profile": {
+          "late_payments_12m": 0,
+          "defaults_total": 0,
+          "utilisation_pct": "19",
+          "enquiries_6m": 1,
+          "oldest_account_months": 64
+        }
+      },
+      "documents": [
+        {"doc_id": "DOC603-ID", "doc_type": "identity_proof", "present": true, "pages": 1},
+        {"doc_id": "DOC603-INC", "doc_type": "income_proof", "present": true, "pages": 3},
+        {"doc_id": "DOC603-BANK", "doc_type": "bank_statement", "present": true, "pages": 6}
+      ]
+    },
+    {
+      "key": "single_branch_timeout_referral",
+      "description": "A complete, otherwise low-risk application where only the credit-history branch times out. One failed branch leaves the risk picture incomplete and must be referred, never auto-recommended. Expected route: HUMAN_REVIEW.",
+      "expected_band": "INCOMPLETE",
+      "expected_route": "HUMAN_REVIEW",
+      "failure_injection": ["credit_history_analysis:timeout"],
+      "applicant": {
+        "applicant_id": "APP604",
+        "full_name": "Synthetic Applicant 604",
+        "declared_monthly_income": "92000",
+        "existing_monthly_debt": "6500",
+        "requested_amount": "430000",
+        "tenure_months": 36,
+        "employment_type": "salaried",
+        "credit_profile": {
+          "late_payments_12m": 0,
+          "defaults_total": 0,
+          "utilisation_pct": "21",
+          "enquiries_6m": 1,
+          "oldest_account_months": 58
+        }
+      },
+      "documents": [
+        {"doc_id": "DOC604-ID", "doc_type": "identity_proof", "present": true, "pages": 1},
+        {"doc_id": "DOC604-INC", "doc_type": "income_proof", "present": true, "pages": 3},
+        {"doc_id": "DOC604-BANK", "doc_type": "bank_statement", "present": true, "pages": 6}
+      ]
+    },
+    {
+      "key": "router_failure_referral",
+      "description": "A complete, otherwise low-risk application where the router step itself fails. A failed routing decision is referred to a person, never auto-recommended. Expected route: HUMAN_REVIEW.",
+      "expected_band": "LOW",
+      "expected_route": "HUMAN_REVIEW",
+      "failure_injection": ["risk_router"],
+      "applicant": {
+        "applicant_id": "APP605",
+        "full_name": "Synthetic Applicant 605",
+        "declared_monthly_income": "90000",
+        "existing_monthly_debt": "6000",
+        "requested_amount": "400000",
+        "tenure_months": 36,
+        "employment_type": "salaried",
+        "credit_profile": {
+          "late_payments_12m": 0,
+          "defaults_total": 0,
+          "utilisation_pct": "18",
+          "enquiries_6m": 0,
+          "oldest_account_months": 70
+        }
+      },
+      "documents": [
+        {"doc_id": "DOC605-ID", "doc_type": "identity_proof", "present": true, "pages": 1},
+        {"doc_id": "DOC605-INC", "doc_type": "income_proof", "present": true, "pages": 3},
+        {"doc_id": "DOC605-BANK", "doc_type": "bank_statement", "present": true, "pages": 6}
+      ]
+    }
+  ]
+}

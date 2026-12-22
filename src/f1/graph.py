@@ -70,15 +70,19 @@ from langgraph.graph.state import CompiledStateGraph
 
 from f1.logging_config import configure_logging
 from f1.nodes.merge_evidence import merge_evidence
-from f1.nodes.stubs import (
+
+# P6 outcome and packaging nodes - the real implementations replace the stubs.
+from f1.nodes.outcomes import (
     additional_checks,
-    affordability_analysis,
     auto_recommendation,
-    credit_history_analysis,
-    extract_documents,
     human_review,
     package_output,
     request_documents,
+)
+from f1.nodes.stubs import (
+    affordability_analysis,
+    credit_history_analysis,
+    extract_documents,
     risk_router,
     risk_scorer,
     validate_intake,
@@ -109,11 +113,11 @@ DEFAULT_NODES: dict[str, NodeFn] = {
     "merge_evidence": merge_evidence,                # P1 - not replaced
     "risk_scorer": risk_scorer,                      # P5
     "risk_router": risk_router,                      # P5
-    "auto_recommendation": auto_recommendation,      # P6
-    "additional_checks": additional_checks,          # P6
-    "human_review": human_review,                    # P6
-    "request_documents": request_documents,          # P6
-    "package_output": package_output,                # P6
+    "auto_recommendation": auto_recommendation,      # P6 - f1.nodes.outcomes
+    "additional_checks": additional_checks,          # P6 - f1.nodes.outcomes
+    "human_review": human_review,                    # P6 - f1.nodes.outcomes
+    "request_documents": request_documents,          # P6 - f1.nodes.outcomes
+    "package_output": package_output,                # P6 - f1.nodes.outcomes
 }
 
 #: The four terminal outcome nodes. Each is reached by exactly one route.

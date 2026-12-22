@@ -121,3 +121,16 @@ Owner: P1. One entry per decision that would be expensive to reverse.
 **Decision.** `notebooks/vector_f1_colab.ipynb` clones the repository, installs `requirements.txt` and imports `f1`. It contains no business logic.
 
 **Consequence.** The notebook cannot go stale, and a team member can point it at their own feature branch by changing one variable.
+
+---
+
+### ADR-013 — The recommendation package carries assumptions, evidence and trace
+
+**Author:** P6. **Status:** additive schema change — needs P1 sign-off at merge (label `schema-change`). **Date:** 2026-12-21.
+
+**Context.** The P6 package schema the brief asks for is *route, decision reasons, evidence summary, assumptions, policy version, node trace, disclaimer*. The `RecommendationPackage` model (defined in `state.py`, commented `OWNER: P6`) already carried route, reasons, policy version and disclaimer, but not the illustrative **assumptions**, a projection of the merged **evidence**, or the node **trace**.
+
+**Decision.** Add three fields to `RecommendationPackage`, all defaulted so the change is backward-compatible:
+`assumptions: tuple[str, ...] = ()`, `evidence: Optional[dict] = None`, `trace: tuple[str, ...] = ()`. `package_output` populates them: assumptions are read from `policy.yaml` (so they cannot drift from the thresholds actually used), evidence is `evidence_summary.model_dump()` (Decimals already stringified by the merger, so no float enters the package), and trace is the ordered node names from `node_trace`.
+
+**Consequence.** The package now contains the full schema the rubric lists, and the demo renders it directly. Because the fields are additive and defaulted, every existing construction of the model and all prior tests stay valid (191 tests pass). As this model lives in `state.py`, the change is flagged `schema-change` for P1's review per the integration process, even though the model is P6-owned.

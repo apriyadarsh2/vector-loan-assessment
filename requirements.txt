@@ -10,5 +10,8 @@ pytest==9.1.1
 # pypdf==5.1.0
 # pdfplumber==0.11.4
 # pandas==2.2.3
-# --- Added later by P6 (demo UI)
-# streamlit==1.40.0
+
+# --- Added by P6 (demo UI). Only the Streamlit app imports this; the test
+# --- suite, the CLI scripted demo (scripts/scripted_demo.py) and all node
+# --- code run without it. The app degrades to the CLI fallback if it is absent.
+streamlit==1.40.0
