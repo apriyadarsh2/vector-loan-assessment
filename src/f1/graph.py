@@ -69,7 +69,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
 from f1.logging_config import configure_logging
-from f1.nodes import affordability, credit_history, extraction, intake  # P3 - replaces the stub
+from f1.nodes.affordability import affordability_analysis  # P3 - replaces the stub
 from f1.nodes.merge_evidence import merge_evidence
 from f1.nodes.stubs import (
     additional_checks,
